@@ -56,7 +56,7 @@ npm install @0x5e/homebridge-tuya-platform
 
 There are two types of projects: `Custom` and `Smart Home`.
 The difference between them is:
-- The `Custom` project pulls devices from the project's assets.
+- The `Custom` project pulls devices from the project's assets. If the project has no assets, it pulls the devices of the app accounts linked to the project (`Devices` > `Link Tuya App Account`) instead. This also works for app accounts without a password (e.g. created with Sign in with Apple), which can't be used with the `Smart Home` project.
 - The `Smart Home` project pulls devices from the user's home in the Tuya app.
 
 If you are a personal user and are unsure which one to choose, please use the `Smart Home` project.

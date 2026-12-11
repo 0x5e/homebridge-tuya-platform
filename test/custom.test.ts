@@ -65,6 +65,23 @@ if (options.projectType === '1') {
       }
     }, 30 * 1000);
 
+    const linkedDeviceIDList: string[] = [];
+    test('getLinkedDeviceIDList()', async () => {
+      // Linked app account devices are fetched with the project token.
+      expectSuccessResponse(await api.getToken());
+      const deviceIDs = await deviceManager.getLinkedDeviceIDList();
+      expect(deviceIDs).not.toBeUndefined();
+      linkedDeviceIDList.push(...deviceIDs!);
+    });
+
+    test('updateDevicesByIDs()', async () => {
+      const devices = await deviceManager.updateDevicesByIDs(linkedDeviceIDList);
+      expect(devices.length).toBe(linkedDeviceIDList.length);
+      for (const device of devices) {
+        expectDevice(device);
+      }
+    }, 30 * 1000);
+
     test('updateDevice()', async () => {
       let device: TuyaDevice | null = Array.from(deviceManager.devices)[0];
       expectDevice(device);
