@@ -305,8 +305,23 @@ export class TuyaPlatform implements DynamicPlatformPlugin {
     }
 
     if (assetIDList.length === 0) {
-      this.log.warn('Asset list is empty. exit.');
-      return undefined;
+      // No assets: fall back to the devices of the app accounts linked to the project
+      // (`Devices` > `Link Tuya App Account`), using the project token.
+      this.log.info('Asset list is empty. Fetching devices of the linked app accounts.');
+      const deviceIDs = await deviceManager.getLinkedDeviceIDList();
+      if (!deviceIDs || deviceIDs.length === 0) {
+        this.log.warn('No devices found in assets or linked app accounts. exit.');
+        return undefined;
+      }
+      this.log.info(`Got ${deviceIDs.length} device(s) from the linked app accounts.`);
+
+      this.log.info('Start MQTT connection.');
+      deviceManager.mq.start();
+
+      this.log.info('Fetching device list.');
+      const devices = await deviceManager.updateDevicesByIDs(deviceIDs);
+      this.deviceManager = deviceManager;
+      return devices;
     }
 
 

@@ -47,12 +47,44 @@ export default class TuyaCustomDeviceManager extends TuyaDeviceManager {
     return deviceIDs;
   }
 
+  /**
+   * Get the IDs of the devices that belong to the app accounts linked to the project
+   * (`Devices` > `Link Tuya App Account`). Works with the project token, no asset needed.
+   * @returns Device ID list, or `undefined` if the request failed.
+   */
+  async getLinkedDeviceIDList() {
+    let deviceIDs: string[] = [];
+    const params = {
+      size: 20,
+    };
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const res = await this.api.get('/v1.0/iot-01/associated-users/devices', params);
+      if (res.success === false) {
+        this.log.warn('Get linked app account devices failed. code = %s, msg = %s', res.code, res.msg);
+        return undefined;
+      }
+      deviceIDs = deviceIDs.concat((res.result.devices as []).map(item => item['id']));
+      params['last_row_key'] = res.result.last_row_key;
+      if (!res.result.has_more) {
+        break;
+      }
+    }
+
+    return deviceIDs;
+  }
+
   async updateDevices(assetIDList: string[]) {
 
     let deviceIDs: string[] = [];
     for (const assetID of assetIDList) {
       deviceIDs = deviceIDs.concat(await this.getAssetDeviceIDList(assetID));
     }
+
+    return this.updateDevicesByIDs(deviceIDs);
+  }
+
+  async updateDevicesByIDs(deviceIDs: string[]) {
     if (deviceIDs.length === 0) {
       return [];
     }

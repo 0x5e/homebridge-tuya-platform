@@ -31,6 +31,7 @@
 - Add support to 2ch windows covering. (#339) Thanks @CryptoIR for the contribution
 - Add retry when network error happened.
 - Add Pet Feeder support (`cwwsq`). (#483) Thanks @aselekoglu for the contribution
+- `Custom` project: when the project has no assets, load the devices of the linked app accounts (`Link Tuya App Account`) instead of exiting.
 
 
 ### Fixed
